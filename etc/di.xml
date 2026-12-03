@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\AdminAccountAlert\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/admin_account_alert.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\AdminAccountAlert\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">admin_account_alert</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\AdminAccountAlert\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Mconnect\AdminAccountAlert\Model\Scanner">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminAccountAlert\Model\AlertSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminAccountAlert\Model\Trigger">
+        <arguments>
+            <argument name="scanner" xsi:type="object">Mconnect\AdminAccountAlert\Model\Scanner\Proxy</argument>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminAccountAlert\Cron\Check">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminAccountAlert\Cron\Purge">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminAccountAlert\Setup\Patch\Data\CreateBaseline">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminAccountAlert\Logger</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\User\Model\ResourceModel\User">
+        <plugin name="mconnect_admin_account_alert_user_delete" type="Mconnect\AdminAccountAlert\Plugin\UserResourcePlugin"/>
+    </type>
+    <type name="Magento\Authorization\Model\ResourceModel\Rules">
+        <plugin name="mconnect_admin_account_alert_rules" type="Mconnect\AdminAccountAlert\Plugin\RulesResourcePlugin"/>
+    </type>
+    <type name="Magento\Integration\Model\ResourceModel\Integration">
+        <plugin name="mconnect_admin_account_alert_integration" type="Mconnect\AdminAccountAlert\Plugin\IntegrationResourcePlugin"/>
+    </type>
+
+    <type name="Mconnect\AdminAccountAlert\Console\Command\CheckCommand">
+        <arguments>
+            <argument name="scanner" xsi:type="object">Mconnect\AdminAccountAlert\Model\Scanner\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mconnectAdminAccountCheckCommand" xsi:type="object">Mconnect\AdminAccountAlert\Console\Command\CheckCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

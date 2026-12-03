@@ -1,0 +1,18 @@
+<!--@subject {{trans "Admin account changes on your Magento store (%count)" count=$count}} @-->
+<!--@vars {
+"var count":"Number of Changes",
+"var store_url":"Store URL",
+"var full_access":"Full Access Warning",
+"var rows|raw":"Changes Table"
+} @-->
+
+<p>{{trans "These admin users, user roles or integrations changed on %store_url." store_url=$store_url}}</p>
+
+{{depend full_access}}
+<p><strong style="color:#b00">{{var full_access|escape}}</strong></p>
+{{/depend}}
+
+{{var rows|raw}}
+
+<p>{{trans "Times are in the store time zone. If you do not recognise a change, check System > Permissions > All Users, User Roles and System > Extensions > Integrations now, remove what you do not know and change admin passwords."}}</p>
+<p>{{trans "The full list is in System > Permissions > Admin Account Changes."}}</p>

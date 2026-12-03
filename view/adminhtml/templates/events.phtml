@@ -1,0 +1,136 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\AdminAccountAlert\ViewModel\Events $viewModel */
+$viewModel = $block->getData('view_model');
+$typeFilter = $viewModel->getTypeFilter();
+$sourceFilter = $viewModel->getSourceFilter();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+?>
+<?php if (!$viewModel->isModuleEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('Admin Account Alert is disabled. Changes are not recorded, checked or emailed.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Settings')) ?></a></div>
+    </div>
+<?php else: ?>
+    <?php if (!$viewModel->isScanEnabled()): ?>
+        <div class="message message-warning">
+            <div><?= $escaper->escapeHtml(__('The scheduled database check is off. Rows written straight into the database are not found.')) ?></div>
+        </div>
+    <?php endif; ?>
+    <?php if (!$viewModel->isEmailEnabled()): ?>
+        <div class="message message-notice">
+            <div><?= $escaper->escapeHtml(__('Email alerts are off. Changes are only listed on this page.')) ?></div>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
+
+<div class="admin__data-grid-header">
+    <form action="<?= $escaper->escapeUrl($viewModel->getCheckUrl()) ?>" method="post" style="display:inline-block;margin:0 20px 10px 0">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Run Check Now')) ?></span></button>
+    </form>
+    <form action="<?= $escaper->escapeUrl($viewModel->getBaselineUrl()) ?>" method="post" style="display:inline-block;margin:0 0 10px 0">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+        <label class="admin__field-label" style="margin-right:8px">
+            <input type="checkbox" name="confirm" value="1" required="required"/>
+            <?= $escaper->escapeHtml(__('I have checked the list and accept the current admin accounts')) ?>
+        </label>
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Accept Current State as Baseline')) ?></span></button>
+    </form>
+
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Type:')) ?></strong>
+        <?php foreach ($viewModel->getTypeOptions() as $value => $label): ?>
+            <?php $value = (string)$value; ?>
+            <?php if ($typeFilter === $value): ?>
+                <strong><?= $escaper->escapeHtml(__($label)) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1, $value, null)) ?>"><?= $escaper->escapeHtml(__($label)) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+    </p>
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Source:')) ?></strong>
+        <?php foreach ($viewModel->getSourceOptions() as $value => $label): ?>
+            <?php $value = (string)$value; ?>
+            <?php if ($sourceFilter === $value): ?>
+                <strong><?= $escaper->escapeHtml(__($label)) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1, null, $value)) ?>"><?= $escaper->escapeHtml(__($label)) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+        &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 records', $total)) ?>
+    </p>
+</div>
+
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Type')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Account')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Changes')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('By')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('IP Address')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Emailed')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$total): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="8"><?= $escaper->escapeHtml(__('No account changes recorded.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <?php $source = (string)$row->getData('source'); ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate($row->getData('created_at'))) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->typeLabel((string)$row->getData('entity_type'))) ?></td>
+                    <td>
+                        <?= $escaper->escapeHtml((string)$row->getData('entity_label')) ?>
+                        <?php if ($row->getData('entity_id')): ?>
+                            <br/><small><?= $escaper->escapeHtml(__('ID %1', $row->getData('entity_id'))) ?></small>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('action')) ?></td>
+                    <td>
+                        <?php if ((int)$row->getData('full_access') === 1): ?>
+                            <span class="grid-severity-critical"><span><?= $escaper->escapeHtml(__('Full access')) ?></span></span><br/>
+                        <?php endif; ?>
+                        <?= nl2br($escaper->escapeHtml((string)$row->getData('changes'))) ?>
+                    </td>
+                    <td>
+                        <span title="<?= $escaper->escapeHtmlAttr($viewModel->sourceHint($source)) ?>"><?= $escaper->escapeHtml($viewModel->sourceLabel($source)) ?></span>
+                        <?php if ((string)$row->getData('actor') !== ''): ?>
+                            <br/><?= $escaper->escapeHtml((string)$row->getData('actor')) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('ip')) ?></td>
+                    <td><?= $escaper->escapeHtml((int)$row->getData('emailed') === 1 ? __('Yes') : __('No')) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>

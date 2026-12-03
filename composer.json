@@ -1,0 +1,24 @@
+{
+    "name": "mconnect/module-admin-account-alert",
+    "description": "Emails you when a Magento 2 admin user, user role or API integration is created, changed or deleted, including rows written straight into the database, and keeps a change list in the admin.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "version": "1.0.0",
+    "keywords": ["magento", "magento2", "security", "admin", "admin-user", "alert"],
+    "homepage": "https://www.mconnectmedia.com/magento-2-admin-account-alert.html",
+    "require": {
+        "php": ">=7.4",
+        "magento/framework": "*",
+        "magento/module-authorization": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*",
+        "magento/module-email": "*",
+        "magento/module-integration": "*",
+        "magento/module-store": "*",
+        "magento/module-user": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Mconnect\\AdminAccountAlert\\": ""}
+    }
+}

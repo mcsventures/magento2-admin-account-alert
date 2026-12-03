@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_admin_account_snapshot" resource="default" engine="innodb" comment="M-Connect Admin Account Snapshot">
+        <column xsi:type="varchar" name="entity_key" nullable="false" length="64" comment="Entity Key"/>
+        <column xsi:type="varchar" name="entity_type" nullable="false" length="16" default="" comment="Entity Type"/>
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="false" default="0" comment="Entity ID"/>
+        <column xsi:type="varchar" name="label" nullable="false" length="255" default="" comment="Label"/>
+        <column xsi:type="varchar" name="state_hash" nullable="false" length="64" default="" comment="SHA-256 of State"/>
+        <column xsi:type="mediumtext" name="state" nullable="true" comment="State JSON"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_key"/>
+        </constraint>
+    </table>
+    <table name="mconnect_admin_account_event" resource="default" engine="innodb" comment="M-Connect Admin Account Change Events">
+        <column xsi:type="int" name="event_id" unsigned="true" nullable="false" identity="true" comment="Event ID"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At UTC"/>
+        <column xsi:type="varchar" name="entity_type" nullable="false" length="16" default="" comment="Entity Type"/>
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="true" identity="false" comment="Entity ID"/>
+        <column xsi:type="varchar" name="entity_label" nullable="false" length="255" default="" comment="Account Label"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="16" default="" comment="Action"/>
+        <column xsi:type="text" name="changes" nullable="true" comment="Changes"/>
+        <column xsi:type="smallint" name="full_access" unsigned="true" nullable="false" identity="false" default="0" comment="Gave Full Access"/>
+        <column xsi:type="varchar" name="source" nullable="false" length="16" default="" comment="Source"/>
+        <column xsi:type="varchar" name="actor" nullable="false" length="255" default="" comment="Actor"/>
+        <column xsi:type="varchar" name="ip" nullable="false" length="45" default="" comment="IP Address"/>
+        <column xsi:type="smallint" name="emailed" unsigned="true" nullable="false" identity="false" default="0" comment="Emailed"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="event_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_ADMIN_ACCOUNT_EVENT_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_ADMIN_ACCOUNT_EVENT_EMAILED_CREATED_AT" indexType="btree">
+            <column name="emailed"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_ADMIN_ACCOUNT_EVENT_ENTITY_TYPE_CREATED_AT" indexType="btree">
+            <column name="entity_type"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_ADMIN_ACCOUNT_EVENT_SOURCE_CREATED_AT" indexType="btree">
+            <column name="source"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>

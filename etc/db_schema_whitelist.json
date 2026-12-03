@@ -1,0 +1,41 @@
+{
+    "mconnect_admin_account_snapshot": {
+        "column": {
+            "entity_key": true,
+            "entity_type": true,
+            "entity_id": true,
+            "label": true,
+            "state_hash": true,
+            "state": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "mconnect_admin_account_event": {
+        "column": {
+            "event_id": true,
+            "created_at": true,
+            "entity_type": true,
+            "entity_id": true,
+            "entity_label": true,
+            "action": true,
+            "changes": true,
+            "full_access": true,
+            "source": true,
+            "actor": true,
+            "ip": true,
+            "emailed": true
+        },
+        "index": {
+            "MCONNECT_ADMIN_ACCOUNT_EVENT_CREATED_AT": true,
+            "MCONNECT_ADMIN_ACCOUNT_EVENT_EMAILED_CREATED_AT": true,
+            "MCONNECT_ADMIN_ACCOUNT_EVENT_ENTITY_TYPE_CREATED_AT": true,
+            "MCONNECT_ADMIN_ACCOUNT_EVENT_SOURCE_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

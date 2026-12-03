@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_AdminAccountAlert::events" title="Admin Account Changes" translate="title" module="Mconnect_AdminAccountAlert" sortOrder="40" parent="Magento_User::system_acl" action="mconnect_accountalert/events/index" resource="Mconnect_AdminAccountAlert::events"/>
+    </menu>
+</config>
