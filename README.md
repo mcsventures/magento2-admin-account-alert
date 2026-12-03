@@ -35,19 +35,25 @@ Then:
 - A daily cron job deletes changes older than 180 days, 1,000 rows at a time.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Admin Account Alert for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Admin Account Alert for Magento 2: Account changes list](docs/account-changes-list.png)
-*Account changes list*
+![Admin Account Alert for Magento 2: Every admin account change in one list](docs/account-changes-list.png)
+*Every admin account change in one list* New, changed and removed admin users, roles and integrations, newest first. Accounts with full access get a red label, so a surprise Administrators account stands out.
 
-![Admin Account Alert for Magento 2: Admin user changes](docs/admin-user-changes.png)
-*Admin user changes*
+![Admin Account Alert for Magento 2: Admin user changes with who made them](docs/admin-user-changes.png)
+*Admin user changes with who made them* Filtered to admin users. Changes made in the admin panel show the admin and IP address; rows that appeared straight in the database are found by the scheduled check.
 
-![Admin Account Alert for Magento 2: Permissions menu](docs/permissions-menu.png)
-*Permissions menu*
+![Admin Account Alert for Magento 2: Where to find it](docs/permissions-menu.png)
+*Where to find it* Admin Account Changes sits under System, Permissions, next to All Users and User Roles.
 
 ![Admin Account Alert for Magento 2: Settings](docs/settings.png)
-*Settings*
+*Settings* Turn on recording, the five-minute database check and the alert email, and choose how long changes are kept. Alerts go to the General Contact email unless you add addresses.
 
 ![Admin Account Alert for Magento 2, step by step](docs/flow.gif)
 
