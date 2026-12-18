@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+- Change list page: the Changes column now prints its escaped text with an explicit no-escape marker, so the Magento coding standard check passes. The text is still escaped before line breaks are added, and the page looks the same.
+
 ## 1.0.0 - 2026-12-11
 - First release.
 - Watches admin users (username, email, name, active flag, role, password), user roles (name and allowed resources) and API integrations (name, email, endpoint, status, allowed resources).
