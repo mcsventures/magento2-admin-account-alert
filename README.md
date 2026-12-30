@@ -61,7 +61,7 @@ Click the image to watch the video guide (MP4).
 
 **Install without an alert flood.** The module stores a baseline during `setup:upgrade`, so existing accounts are not reported as new. If the snapshot is ever empty, the next check stores a baseline and records nothing.
 
-**Password hash upgrades.** When an admin signs in and Magento upgrades the stored password hash to a newer format, Magento saves the user again. The module sees this (Magento sets `force_new_password` on that save) and does not report it as a password change.
+**Password hash upgrades.** When an admin signs in and Magento upgrades the stored password hash to a newer format, Magento saves the user again. The module does not report that as a password change, but only when the old hash is the one it already knew. A password written with plain SQL is reported, also when the person signs in before the next check.
 
 All errors are caught and written to `var/log/admin_account_alert.log`. A mail or database problem in this module never stops an admin save, an API call or `setup:upgrade`.
 

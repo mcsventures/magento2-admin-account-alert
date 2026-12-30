@@ -42,10 +42,14 @@ class Trigger
         $this->logger = $logger;
     }
 
-    public function userSaved(int $userId, bool $passwordRehash): void
+    /**
+     * @param int $userId
+     * @param string $upgradedFrom fingerprint of the old hash when Magento only upgraded its format, else ''
+     */
+    public function userSaved(int $userId, string $upgradedFrom): void
     {
         $key = StateReader::key(StateReader::TYPE_USER, $userId);
-        $this->run([$key], [], $passwordRehash ? [$key] : []);
+        $this->run([$key], [], $upgradedFrom !== '' ? [$key => $upgradedFrom] : []);
     }
 
     public function userDeleted(int $userId): void
@@ -99,7 +103,7 @@ class Trigger
     /**
      * @param string[] $keys
      * @param int[] $roleIds
-     * @param string[] $ignorePassword
+     * @param array<string, string> $ignorePassword key => fingerprint before a hash upgrade
      */
     private function run(array $keys, array $roleIds = [], array $ignorePassword = []): void
     {

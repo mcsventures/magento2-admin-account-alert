@@ -39,6 +39,11 @@ class StateReader
         return $type . ':' . $id;
     }
 
+    public static function passwordFingerprint(string $passwordHash): string
+    {
+        return substr(hash('sha256', $passwordHash), 0, 32);
+    }
+
     /**
      * @return array<string, array{type: string, id: int, label: string, state: array<string, mixed>}>
      */
@@ -108,7 +113,7 @@ class StateReader
                     'is_active' => (int)$user['is_active'],
                     'roles' => implode(',', $parents),
                     // Only a fingerprint of the stored hash, never the hash itself.
-                    'password' => substr(hash('sha256', (string)$user['password']), 0, 32),
+                    'password' => self::passwordFingerprint((string)$user['password']),
                 ],
             ];
         }

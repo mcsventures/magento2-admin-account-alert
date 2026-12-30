@@ -55,7 +55,7 @@ class Scanner
     }
 
     /**
-     * @param array{keys?: string[], role_ids?: int[], ignore_password?: string[], source?: string, actor?: string, ip?: string}|null $trigger
+     * @param array{keys?: string[], role_ids?: int[], ignore_password?: array<string, string>, source?: string, actor?: string, ip?: string}|null $trigger
      * @param int $lockTimeout seconds to wait for a parallel run
      * @return array{ran: bool, baseline: bool, events: array<int, array<string, mixed>>}
      */
@@ -94,7 +94,11 @@ class Scanner
                 if ($before !== null && $after !== null && $before['hash'] === $hash) {
                     continue;
                 }
-                $change = $this->formatter->describe($before, $after, in_array($key, $ignorePassword, true));
+                // Skip a hash upgrade only when it started from the password we know. Otherwise the
+                // password was changed behind our back (plain SQL) before that login.
+                $isUpgrade = isset($ignorePassword[$key])
+                    && ($before['state']['password'] ?? '') === $ignorePassword[$key];
+                $change = $this->formatter->describe($before, $after, $isUpgrade);
                 if ($change !== null) {
                     $touched = $trigger !== null && $this->isTouched($key, $before, $after, $keys, $roleIds);
                     $entry = $after ?? $before;
