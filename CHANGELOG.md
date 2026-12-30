@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 - 2026-12-31
+- Fixed: a password written straight into the database was not reported when it was in an older hash format and the person signed in before the next scheduled check. Magento upgrades the hash at that sign-in, and the module took the whole change for the upgrade. It is now reported as a password change.
+- Fixed: a password change in the user form was not reported when `force_new_password` was added to the posted fields.
+- A normal hash upgrade at sign-in is still not reported.
+- Production mode: run `bin/magento setup:di:compile` after the update, a class has a new constructor argument.
+
 ## 1.0.1 - 2026-12-18
 - Change list page: the Changes column now prints its escaped text with an explicit no-escape marker, so the Magento coding standard check passes. The text is still escaped before line breaks are added, and the page looks the same.
 
